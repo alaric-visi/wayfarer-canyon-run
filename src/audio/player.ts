@@ -1,7 +1,8 @@
 // Live playback: while the soundtrack is on, the audio clock drives the animation.
 import { LOOP } from "../config";
-import type { Marks } from "../director";
-import { STEP, STEPS } from "./arrangement";
+import type { Director } from "../director";
+import { BAR_STEPS, STEP, STEPS } from "./arrangement";
+import { createListener } from "./ship-sound";
 import { createSoundtrack, type Soundtrack } from "./soundtrack";
 
 export interface AudioPlayer {
@@ -17,7 +18,7 @@ export interface AudioPlayer {
 
 type AudioContextCtor = typeof AudioContext;
 
-export function createAudio(marks: Marks): AudioPlayer {
+export function createAudio(director: Director): AudioPlayer {
   let rig: { ctx: AudioContext; st: Soundtrack } | null = null;
   let on = false, anchor = 0, next = 0;
   const latency = (ctx: AudioContext): number => ctx.outputLatency || ctx.baseLatency || 0;
@@ -27,7 +28,7 @@ export function createAudio(marks: Marks): AudioPlayer {
       const Ctor: AudioContextCtor = window.AudioContext
         ?? (window as unknown as { webkitAudioContext: AudioContextCtor }).webkitAudioContext;
       const ctx = new Ctor();
-      const st = createSoundtrack(ctx, marks);
+      const st = createSoundtrack(ctx, director.marks, createListener(director));
       st.master.connect(ctx.destination);
       rig = { ctx, st };
     }
@@ -46,7 +47,7 @@ export function createAudio(marks: Marks): AudioPlayer {
       const now = ctx.currentTime;
       anchor = now - clock - latency(ctx);
       next = Math.ceil((clock + 0.02) / STEP);
-      st.setBar(Math.floor(clock % LOOP / (STEP * 16)), now);
+      st.setBar(Math.floor(clock % LOOP / (STEP * BAR_STEPS)), now);
       st.master.gain.cancelScheduledValues(now);
       st.master.gain.setTargetAtTime(0.85, now, 0.2);
       on = true;

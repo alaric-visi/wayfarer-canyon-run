@@ -1,4 +1,4 @@
-// Geometry helpers for the ship.
+// Geometry helpers shared by the ship and the base.
 import * as THREE from "three";
 import { XS, type Vec2Tuple } from "./config";
 
@@ -40,3 +40,7 @@ export function roundedBox(w: number, h: number, d: number, segments = 2, radius
   g.deleteAttribute("uv");
   return g;
 }
+
+export const box = (w: number, h: number, d: number): THREE.BoxGeometry => new THREE.BoxGeometry(w, h, d);
+/** An upright cylinder, or a cone when the bottom radius `r2` differs from the top. */
+export const tube = (r: number, len: number, seg = 12, r2 = r): THREE.CylinderGeometry => new THREE.CylinderGeometry(r, r2, len, seg);

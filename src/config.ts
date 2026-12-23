@@ -5,7 +5,7 @@ export type Vec3Tuple = readonly [number, number, number];
 
 // ---------- the world (metres; y is up) ----------
 export const WORLD = { size: 4400, n: 449, plains: 58, plateau: 176, water: 50, clear: 18 };
-export const PAD = { x: 0, z: 1100, r: 34, ground: 58, deck: 59.4 };
+export const PAD = { x: 0, z: 1100, r: 34, ground: 58, deck: 59.4, flat: 84 };
 
 export interface Zone { x: number; z: number; r: number }
 export const ZONES: readonly Zone[] = [
@@ -17,7 +17,9 @@ export const LAKE = { x: 120, z: -980 };
 export const ARCH_AT: Vec2Tuple = [1085, 10];
 export const SUN_DIR: Vec3Tuple = [-0.683, 0.454, -0.573];
 export const MOON_DIR: Vec3Tuple = [0.596, 0.375, 0.71];
-export const SKY = { zen: "#3c7592", hor: "#e0bd98", gnd: "#b08565" };
+export const SKY = { zen: "#2f6b92", mid: "#93adb4", hor: "#ecc59a", gnd: "#b08565" };
+/** Haze: optical density per metre at height `base`, thinning with altitude at rate `falloff`. */
+export const HAZE = { density: 0.00042, base: 50, falloff: 0.0042 };
 
 /** The circuit: [x, z, altitude]. It starts and ends hovering over the pad. */
 export const ROUTE: readonly Vec3Tuple[] = [

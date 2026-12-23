@@ -1,9 +1,12 @@
 // Small numeric helpers, a seeded PRNG and 2D gradient noise. No rendering dependencies.
 
+export const TAU = Math.PI * 2;
 export const D2R = Math.PI / 180;
 
 export const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 export const clamp01 = (v: number): number => clamp(v, 0, 1);
+
+export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 /** Cubic smoothstep of x between edges a and b. */
 export const sstep = (a: number, b: number, x: number): number => {
@@ -38,14 +41,17 @@ export const rng = (seed: number): Rng => () => {
 
 export type Noise2D = (x: number, y: number) => number;
 
-/** Seeded 2D Perlin-style gradient noise, roughly in [-1, 1]. */
-export function makeNoise(seed: number): Noise2D {
-  const R = rng(seed);
+/**
+ * Seeded 2D Perlin-style gradient noise, roughly in [-1, 1].
+ * It repeats every `period` units, which must be a power of two up to 256.
+ */
+export function makeNoise(seed: number, period = 256): Noise2D {
+  const R = rng(seed), mask = period - 1;
   const p = new Uint8Array(256), perm = new Uint8Array(512);
   const gx = new Float32Array(256), gy = new Float32Array(256);
   for (let i = 0; i < 256; i++) {
     p[i] = i;
-    const a = R() * Math.PI * 2;
+    const a = R() * TAU;
     gx[i] = Math.cos(a);
     gy[i] = Math.sin(a);
   }
@@ -56,8 +62,9 @@ export function makeNoise(seed: number): Noise2D {
   }
   for (let i = 0; i < 512; i++) perm[i] = p[i & 255];
   return (x, y) => {
-    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, X = xi & 255, Y = yi & 255;
-    const a = perm[perm[X] + Y], b = perm[perm[X + 1] + Y], c = perm[perm[X] + Y + 1], d = perm[perm[X + 1] + Y + 1];
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const p0 = perm[xi & mask], p1 = perm[(xi + 1) & mask], Y0 = yi & mask, Y1 = (yi + 1) & mask;
+    const a = perm[p0 + Y0], b = perm[p1 + Y0], c = perm[p0 + Y1], d = perm[p1 + Y1];
     const u = xf * xf * xf * (xf * (xf * 6 - 15) + 10), v = yf * yf * yf * (yf * (yf * 6 - 15) + 10);
     const na = gx[a] * xf + gy[a] * yf, nb = gx[b] * (xf - 1) + gy[b] * yf;
     const nc = gx[c] * xf + gy[c] * (yf - 1), nd = gx[d] * (xf - 1) + gy[d] * (yf - 1);
